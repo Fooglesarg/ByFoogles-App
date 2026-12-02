@@ -16,7 +16,7 @@
   <meta property="og:locale" content="es_AR">
   <link rel="preload" href="/fuentes/unbounded.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fuentes/anton.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/estilos.css">
+  <link rel="stylesheet" href="/estilos.css?v=95533a56">
 </head>
 <body class="cargando">
 
@@ -127,6 +127,52 @@
       </div>
     </section>
 
+    <!-- ============================ SELASTRA (muy pronto) ============================ -->
+    <section class="destacada selastra" id="selastra">
+      <canvas class="cielo-selastra" aria-hidden="true"></canvas>
+      <div class="destacada-reparto" aria-hidden="true">
+        <span>Luna</span><span>Vía Láctea</span><span>Nubes</span><span>Cielo oscuro</span>
+      </div>
+      <div class="destacada-escena">
+        <h2 class="titulo-gigante" aria-label="Selastra">
+          <span class="parte izq">SEL</span><span class="parte der">ASTRA</span>
+        </h2>
+        <div class="destacada-icono">
+          <div class="halo"></div>
+          <img src="/img/selastra.webp" alt="Ícono de Selastra: un pájaro en sombra delante de la Luna llena" width="512" height="512" loading="lazy">
+        </div>
+        <span class="anio">[2027]</span>
+        <a class="sello" href="#selastra" aria-label="Selastra: muy pronto">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="circulo-selastra" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
+            <text><textPath href="#circulo-selastra">COMING SOON • SELASTRA • ANDROID • BETA •</textPath></text>
+          </svg>
+          <b>☾</b>
+        </a>
+      </div>
+
+      <div class="destacada-pie">
+        <div class="destacada-texto revelar">
+          <p class="sobre dorado">● App N.º 003 · Astrofotografía</p>
+          <p>Elegí las fechas de tu viaje y Selastra ordena las noches de mejor a peor para fotografiar el cielo: la fase de la Luna, las horas de cielo oscuro, la altura del núcleo de la Vía Láctea, las nubes y la contaminación lumínica del lugar.</p>
+          <span class="boton-pronto"><i></i> Coming soon · En beta con fotógrafos</span>
+        </div>
+        <div class="circulos revelar">
+          <div class="circulo marfil"><small>Noches</small><b>92</b></div>
+          <div class="circulo dorado"><small>Años de nubes</small><b>5</b></div>
+          <div class="circulo vacio"><small>Zonas de luz</small><b>15</b></div>
+        </div>
+        <blockquote class="cita revelar">“Cuándo se aparta la Luna para que se vean las estrellas.”</blockquote>
+      </div>
+
+      <div class="cinta" aria-hidden="true">
+        <div class="cinta-pista">
+          <span>🌙 Fase de la Luna</span><span>🌌 Núcleo de la Vía Láctea</span><span>☁️ Nubes hora por hora</span><span>📅 Calendario del viaje</span><span>💡 Contaminación lumínica</span><span>🔴 Modo rojo</span><span>📷 Calculadora de exposición</span><span>🧭 Hacia dónde mirar</span>
+          <span>🌙 Fase de la Luna</span><span>🌌 Núcleo de la Vía Láctea</span><span>☁️ Nubes hora por hora</span><span>📅 Calendario del viaje</span><span>💡 Contaminación lumínica</span><span>🔴 Modo rojo</span><span>📷 Calculadora de exposición</span><span>🧭 Hacia dónde mirar</span>
+        </div>
+      </div>
+    </section>
+
     <!-- ============================ ESTUDIO (claro) ============================ -->
     <section class="estudio" id="estudio">
       <div class="estudio-titulo">
@@ -168,7 +214,11 @@
           <span class="beta">Beta · Acceso privado</span>
           <small>N.º 002 · Ciclo menstrual</small><b>Eirmena</b>
         </a>
-        <div class="proxima"><span class="candado">✦</span><small>N.º 003 · Idea</small><b>Secreto</b></div>
+        <a class="proxima lista selastra" href="#selastra">
+          <img src="/img/selastra-chico.webp" alt="" width="72" height="72">
+          <span class="beta">Coming soon</span>
+          <small>N.º 003 · Astrofotografía</small><b>Selastra</b>
+        </a>
       </div>
     </section>
   </main>
@@ -177,10 +227,10 @@
     <div class="pie-gigante" aria-hidden="true">BYFOOGLES</div>
     <div class="pie-fila">
       <span>© <span id="anio"></span> ByFoogles · Estudio de apps · Argentina</span>
-      <span><a href="https://dalequeva.byfoogles.app">Dale Que Va ↗</a> · <a href="/eirmena/">Eirmena (beta) ↗</a></span>
+      <span><a href="https://dalequeva.byfoogles.app">Dale Que Va ↗</a> · <a href="/eirmena/">Eirmena (beta) ↗</a> · <a href="#selastra">Selastra (muy pronto)</a></span>
     </div>
   </footer>
 
-  <script src="/app.js"></script>
+  <script src="/app.js?v=30a6635c"></script>
 </body>
 </html>

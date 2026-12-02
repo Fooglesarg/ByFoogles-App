@@ -172,10 +172,12 @@ document.querySelectorAll(".revelar, [data-partir-letras]").forEach((e) => obser
 (function scroll() {
   const cabecera = document.querySelector(".cabecera");
   const portada = document.querySelector(".portada-contenido");
-  const izq = document.querySelector(".titulo-gigante .izq");
-  const der = document.querySelector(".titulo-gigante .der");
-  const icono = document.querySelector(".destacada-icono");
-  const escena = document.querySelector(".destacada-escena");
+  const escenas = [...document.querySelectorAll(".destacada-escena")].map((escena) => ({
+    escena,
+    izq: escena.querySelector(".titulo-gigante .izq"),
+    der: escena.querySelector(".titulo-gigante .der"),
+    icono: escena.querySelector(".destacada-icono"),
+  }));
   const claras = [...document.querySelectorAll(".estudio, .manifiesto")];
   let pendiente = false;
 
@@ -191,16 +193,89 @@ document.querySelectorAll(".revelar, [data-partir-letras]").forEach((e) => obser
     portada.style.transform = `translate3d(0, ${y * -0.25}px, 0)`;
     portada.style.opacity = String(Math.max(0, 1 - y / (alto * .8)));
 
-    // El título gigante se abre y el ícono sube y se endereza.
-    const r = escena.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, 1 - (r.top + r.height / 2) / alto)); // 0 → 1 mientras cruza la pantalla
-    const abrir = (p - .5) * 2 * (innerWidth < 760 ? .35 : 1); // -1 → 1 (menos en celular)
-    izq.style.transform = `translate3d(${abrir * -6}vw, 0, 0)`;
-    der.style.transform = `translate3d(${abrir * 6}vw, 0, 0)`;
-    icono.style.setProperty("--sube", `${(0.5 - p) * 120}px`);
-    icono.style.setProperty("--giro", `${(0.5 - p) * -16}deg`);
+    // En cada app destacada, el título gigante se abre y el ícono sube y se endereza.
+    escenas.forEach(({ escena, izq, der, icono }) => {
+      const r = escena.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, 1 - (r.top + r.height / 2) / alto)); // 0 → 1 mientras cruza la pantalla
+      const abrir = (p - .5) * 2 * (innerWidth < 760 ? .35 : 1); // -1 → 1 (menos en celular)
+      izq.style.transform = `translate3d(${abrir * -6}vw, 0, 0)`;
+      der.style.transform = `translate3d(${abrir * 6}vw, 0, 0)`;
+      icono.style.setProperty("--sube", `${(0.5 - p) * 120}px`);
+      icono.style.setProperty("--giro", `${(0.5 - p) * -16}deg`);
+    });
   };
   addEventListener("scroll", () => { if (!pendiente) { pendiente = true; requestAnimationFrame(actualizar); } }, { passive: true });
   addEventListener("resize", actualizar);
   actualizar();
+})();
+
+/* ------------------------------------------------ Cielo de Selastra: estrellas que titilan, Vía Láctea y estrellas fugaces */
+(function cieloSelastra() {
+  const lienzo = document.querySelector(".cielo-selastra");
+  if (!lienzo) return;
+  const ctx = lienzo.getContext("2d");
+  let ancho = 0, alto = 0, estrellas = [], polvo = [], fugaz = null, enPantalla = false;
+  const azar = (a, b) => a + Math.random() * (b - a);
+  // Punto sobre la banda de la Vía Láctea, que cruza en diagonal.
+  const enBanda = (ancho2) => {
+    const t = Math.random();
+    const x = t * ancho, y = alto * (0.9 - t * 0.75);
+    const g = (Math.random() + Math.random() + Math.random() - 1.5) * ancho2;
+    return [x + g * 0.5, y + g];
+  };
+  const preparar = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
+    lienzo.width = ancho * dpr; lienzo.height = alto * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(ancho * alto / 3200);
+    estrellas = Array.from({ length: n }, () => ({
+      x: azar(0, ancho), y: azar(0, alto), r: Math.random() < .06 ? azar(1.3, 2) : azar(.4, 1.1),
+      fase: azar(0, Math.PI * 2), vel: azar(.6, 2.2), dorada: Math.random() < .08,
+    }));
+    polvo = Array.from({ length: Math.round(n * 1.6) }, () => {
+      const [x, y] = enBanda(alto * .16);
+      return { x, y, r: azar(.3, .8), a: azar(.15, .55) };
+    });
+  };
+  const dibujar = (t) => {
+    ctx.clearRect(0, 0, ancho, alto);
+    // Banda difusa de la Vía Láctea.
+    ctx.save();
+    ctx.translate(ancho / 2, alto / 2);
+    ctx.rotate(-Math.atan2(alto * .75, ancho));
+    const g = ctx.createLinearGradient(0, -alto * .22, 0, alto * .22);
+    g.addColorStop(0, "rgba(152,135,239,0)"); g.addColorStop(.45, "rgba(152,135,239,.10)");
+    g.addColorStop(.5, "rgba(242,196,107,.08)"); g.addColorStop(.55, "rgba(152,135,239,.10)"); g.addColorStop(1, "rgba(152,135,239,0)");
+    ctx.fillStyle = g; ctx.fillRect(-ancho, -alto * .22, ancho * 2, alto * .44);
+    ctx.restore();
+    polvo.forEach((p) => { ctx.fillStyle = `rgba(220,215,255,${p.a})`; ctx.fillRect(p.x, p.y, p.r, p.r); });
+    estrellas.forEach((e) => {
+      const brillo = reducido ? .8 : .45 + .55 * (0.5 + 0.5 * Math.sin(t / 1000 * e.vel + e.fase));
+      ctx.globalAlpha = brillo;
+      ctx.fillStyle = e.dorada ? "#f2c46b" : "#ecebfa";
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    // De vez en cuando, una estrella fugaz.
+    if (!reducido) {
+      if (!fugaz && Math.random() < .004) fugaz = { x: azar(ancho * .2, ancho), y: azar(0, alto * .4), vida: 0 };
+      if (fugaz) {
+        fugaz.vida += 1;
+        const k = fugaz.vida / 45, x = fugaz.x - k * 260, y = fugaz.y + k * 120;
+        const lg = ctx.createLinearGradient(x, y, x + 90, y - 42);
+        lg.addColorStop(0, `rgba(255,255,255,${.9 * (1 - k)})`); lg.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.strokeStyle = lg; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 90, y - 42); ctx.stroke();
+        if (k >= 1) fugaz = null;
+      }
+    }
+  };
+  preparar();
+  addEventListener("resize", preparar);
+  new IntersectionObserver(([e]) => (enPantalla = e.isIntersecting)).observe(lienzo);
+  (function cuadro(t) {
+    if (enPantalla || reducido) dibujar(t);
+    if (!reducido) requestAnimationFrame(cuadro);
+  })(performance.now());
 })();
